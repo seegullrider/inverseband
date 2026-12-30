@@ -8,15 +8,15 @@
 
 ## 模型与量词
 
-取任意维数 $d\ge1$、任意可逆倒格基矩阵 $B\in GL_d(\mathbb R)$ 和 $c,M>0$。在体积归一化的单位环面上，$G$ 是实值、非常数、积分为一的 $C^1$ 核，允许变号。所有满足 $|U|\le M$ 的实值可测源势组成集合 $\mathcal U$。其中傅里叶支撑落在 $[-p,p]^d$ 内的源势组成 $\mathcal U_p$。
+取任意维数 $d\ge1$、任意可逆倒格基矩阵 $B\in GL_d(\mathbb R)$ 和 $c,M>0$。单位环面的体积归一化。取实值、非常数、积分为一的 $C^1$ 核 $G$，允许核变号。所有满足 $|U|\le M$ 的实值可测源势组成集合 $\mathcal U$。其中傅里叶支撑落在 $[-p,p]^d$ 内的源势组成 $\mathcal U_p$。
 
-在平面波基 $e_j(x)=\exp(2\pi i j\cdot x)$ 上，动能对角元为 $c\lVert Bj+k\rVert^2$。势能在位置空间中按 $G\ast U$ 乘法作用。算子的所有平面波模式都保留，$p$ 只限制平滑之前的源势。
+在平面波基 $e_j(x)=\exp(2\pi i j\cdot x)$ 上，动能对角元为 $c\lVert Bj+k\rVert^2$。势能在位置空间中按 $G\ast U$ 乘法作用。算子的所有平面波模式都保留。阶数 $p$ 只限制平滑之前的源势。
 
 令 $\Omega$ 为第一布里渊区。任取正体积可测子集 $O\subseteq\Omega$，允许 $O$ 的内部为空。将能量从低到高按重数排列，取前 $N$ 条带，定义
 
 $$
 R_{N,O}(U,V)^2=\frac{1}{N|\Omega|}\sum_{n=1}^N
-\int_O |E_n(U,k)-E_n(V,k)|^2\,dk.
+\int_O |E_n(U,k)-E_n(V,k)|^2\thinspace \mathrm{d}k.
 $$
 
 分母用整个布里渊区的体积。把各可实现目标的最优误差取上确界，记为
@@ -63,9 +63,9 @@ $$
 用[正的三角多项式核](../BlochApprox/ND/Tensor.lean)平均任意源势，既保留幅度约束，又得到合规的有限阶源势。固定 $N$ 时，变分原理允许只看动能有统一上限的试探态。平移距离为 $s$ 时，势的一阶变化是 $O(|s|)$，波函数在 $L^2$ 中的变化也是 $O(|s|)$。两个变化相乘，[能量二阶差分](../BlochApprox/ND/Expectation.lean)就有 $O_N(s^2)$ 上界。因此固定 $N$ 只需 $C^1$ 核。若纯二阶偏导连续，可以直接控制平滑势的一致误差，同时控制全部本征值。
 
 - **一个平均值。** 当 $G\ge0$ 时，任意一条有序能带的单个概率加权平均都能由[常数源势精确匹配](../BlochApprox/ND/Exact.lean)。上述两个普通区域平均值已经能检测到二次阶下界。
-- **只剩三个频率。** 当 $G(x)=1+\alpha\cos(2\pi j\cdot x)$，$j\ne0$、$\alpha\ne0$ 时，平滑后的势最多保留 $0,\pm j$。此时[最坏误差仍是二次阶](../BlochApprox/ND/Cosine.lean)。即使最终势中根本没有更高频的尾项，平滑前的幅度约束仍然会限制拟合精度。
+- **只剩三个频率。** 取 $G(x)=1+\alpha\cos(2\pi j\cdot x)$，其中 $j\ne0$ 且 $\alpha\ne0$。平滑后的势最多保留 $0,\pm j$。此时[最坏误差仍是二次阶](../BlochApprox/ND/Cosine.lean)。即使最终势中根本没有更高频的尾项，平滑前的幅度约束仍然会限制拟合精度。
 
-若把频率约束换成各坐标的 Lipschitz 斜率不超过 $L$，固定 $N$ 时[最坏误差也恰为 $\Theta(L^{-2})$](../BlochApprox/ND/SlopeSharp.lean)。
+若把频率约束换成各坐标的 Lipschitz 斜率不超过 $L$，固定 $N$ 时[最坏误差](../BlochApprox/ND/SlopeSharp.lean)也恰为 $\Theta(L^{-2})$。
 
 ## 误差能否趋于零？
 

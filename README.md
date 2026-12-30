@@ -24,7 +24,7 @@ Let $\Omega$ be the first Brillouin zone and $O\subseteq\Omega$ any measurable s
 $$
 R_{N,O}(U,V)^2=
 \frac{1}{N|\Omega|}\sum_{n=1}^{N}\int_O
-|E_n(U,k)-E_n(V,k)|^2\,dk.
+|E_n(U,k)-E_n(V,k)|^2\thinspace \mathrm{d}k.
 $$
 
 The denominator uses the volume of the whole zone. After reoptimizing all coefficients, the worst-case error over attainable targets is
