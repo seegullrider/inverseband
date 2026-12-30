@@ -6,16 +6,16 @@ Use the [notation of the theorem](../README.md). Write $g_j=\exp(-\sigma^2\lVert
 
 On a plane wave of frequency $Bj$ the [covariant Laplacian](../BlochApprox/FourierDifferential.lean) $c(-i\nabla+k)^2$ acts by multiplication by $c\lVert Bj+k\rVert^2$. The [operator domain](../BlochApprox/BlochSobolev.lean) in Fourier coordinates is periodic $H^2$, characterized by $(\lVert Bj\rVert^2\psi_j)_j\in\ell^2$ for $\psi\in\ell^2$. It is independent of $k$ and the bounded potential.
 
-The kinetic energy is diagonal in the Fourier basis, with entries tending to infinity. Multiplication by the real continuous function $G*U$ is a bounded self-adjoint perturbation. The [compact resolvent](../BlochApprox/BlochResolvent.lean), [ordered spectrum](../BlochApprox/BlochSpectrum.lean) and [variational estimates](../BlochApprox/BlochVariational.lean) give, for every index $i$ and every $k$,
+The kinetic energy is diagonal in the Fourier basis, with entries tending to infinity. Multiplication by the real continuous function $G\ast U$ is a bounded self-adjoint perturbation. The [compact resolvent](../BlochApprox/BlochResolvent.lean), [ordered spectrum](../BlochApprox/BlochSpectrum.lean) and [variational estimates](../BlochApprox/BlochVariational.lean) give, for every index $i$ and every $k$,
 
 $$
 \big|\lambda_i(H_U(k))-\lambda_i(H_W(k))\big|
-\le \lVert G*(U-W)\rVert_\infty.
+\le \lVert G\ast (U-W)\rVert_\infty.
 $$
 
-This estimate survives crossings. The weights $g_j$ are summable, so on the bounded ball the map $U\mapsto G*U$ is continuous from the weak-star topology to the uniform norm. Indeed, finitely many Fourier coefficients vary continuously and the tails are uniformly small. The ball is weak-star compact and the Fourier constraints are weak-star closed. Hence both spectral images are compact and all the distances below are attained.
+This estimate survives crossings. The weights $g_j$ are summable, so on the bounded ball the map $U\mapsto G\ast U$ is continuous from the weak-star topology to the uniform norm. Indeed, finitely many Fourier coefficients vary continuously and the tails are uniformly small. The ball is weak-star compact and the Fourier constraints are weak-star closed. Hence both spectral images are compact and all the distances below are attained.
 
-Write $D_p(T)=\operatorname{dist}_N(T,\mathcal S_{N,p})$ and $D(T)=\operatorname{dist}_N(T,\mathcal S_N)$. By inclusion and the triangle inequality,
+Let $D_p(T)$ and $D(T)$ be the distances from $T$ to $\mathcal S_{N,p}$ and $\mathcal S_N$, respectively. By inclusion and the triangle inequality,
 
 $$
 d_{H,N}(\mathcal S_N,\mathcal S_{N,p})
@@ -36,7 +36,7 @@ $$
 
 has integral one. Its multipliers $q_h=\sum_j b_j b_{j+h}/\sum_j b_j^2$ lie in $[0,1]$ and $q_1=\cos\theta$ by the sine recurrence. The coefficient construction is classical. See [Weiße et al., *The Kernel Polynomial Method*, equations (66)–(69)](https://arxiv.org/pdf/cond-mat/0504627#page=8).
 
-For $|z|=1$ one has $|z^h-1|\le |h||z-1|$. Square and integrate against $K_p$ to obtain $1-q_h\le h^2(1-\cos\theta)$. The product kernel on the torus sends $U$ to $U_p=(K_p\otimes K_p)*U\in\mathcal U_p$, preserving the uniform bound. Moreover,
+For $|z|=1$ one has $|z^h-1|\le |h||z-1|$. Square and integrate against $K_p$ to obtain $1-q_h\le h^2(1-\cos\theta)$. The product kernel on the torus sends $U$ to $U_p=(K_p\otimes K_p)\ast U\in\mathcal U_p$, preserving the uniform bound. Moreover,
 
 $$
 0\le 1-q_{j_1}q_{j_2}\le \frac{\pi^2\lVert j\rVert^2}{2(p+2)^2}.
@@ -45,7 +45,7 @@ $$
 Cauchy–Schwarz on the Fourier series and Parseval give
 
 $$
-\lVert G*(U-U_p)\rVert_\infty
+\lVert G\ast (U-U_p)\rVert_\infty
 \le \frac{\pi^2 M}{2(p+2)^2}
 \left(\sum_j g_j^2\lVert j\rVert^4\right)^{1/2}.
 $$
@@ -91,14 +91,14 @@ The constant trial function and a uniform bound on the perturbation give $m\le L
 Assume $\lVert X\rVert_{\ell^1}\le b$ and $k\in A\cup S$. A ground eigenvector $\psi$ obeys
 
 $$
-(\kappa_j/d+L_U)\psi_j=(X*\psi)_j,\qquad \kappa_0=0.
+(\kappa_j/d+L_U)\psi_j=(X\ast \psi)_j,\qquad \kappa_0=0.
 $$
 
 Every nonzero mode has $|\psi_j|\le b\lVert\psi\rVert_\infty$, so $\psi_0\ne0$. Normalize $\psi_0=1$ and put $w=\psi-\delta_0$. The [exact equations](../BlochApprox/GroundLoss.lean) are
 
 $$
-L_U=m+(X*w)_0,\qquad
-w_j=r_j\big(X_j+(X*w)_j-L_Uw_j\big)\quad (j\ne0).
+L_U=m+(X\ast w)_0,\qquad
+w_j=r_j\big(X_j+(X\ast w)_j-L_Uw_j\big)\quad (j\ne0).
 $$
 
 All convolutions here run over $\mathbb Z^2$. The [response estimate](../BlochApprox/ResponseCore.lean) gives

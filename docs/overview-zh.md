@@ -13,15 +13,15 @@ $$
 \sum_{m\in\mathbb Z^2} e^{-\sigma^2\lVert Bm\rVert^2/2}\widehat U(m)\psi_{j-m}.
 $$
 
-阶数 $p$ 限制高斯平滑前的函数。每个 $p$ 对应的算子都保留全部傅里叶模式。[周期 $H^2$ 定义域](../BlochApprox/BlochSobolev.lean)和[动能算子在平面波上的作用](../BlochApprox/FourierDifferential.lean)也已用 Lean 验证。
+阶数 $p$ 限制高斯平滑前的函数。每个 $p$ 对应的算子都保留全部傅里叶模式。[周期 H² 定义域](../BlochApprox/BlochSobolev.lean)和[动能算子在平面波上的作用](../BlochApprox/FourierDifferential.lean)也已用 Lean 验证。
 
 把前 $N$ 个按重数排序的本征值函数记作 $F_N(U)$，用第一布里渊区的归一化勒贝格测度 $\mu$ 定义均方根范数
 
 $$
-\lVert f\rVert_N^2=\frac1N\sum_{i=1}^N\int |f_i(k)|^2\,d\mu(k).
+\lVert f\rVert_N^2=\frac1N\sum_{i=1}^N\int |f_i(k)|^2\thinspace d\mu(k).
 $$
 
-令 $\mathcal S_N=F_N(\mathcal U)$、$\mathcal S_{N,p}=F_N(\mathcal U_p)$。记 $D(T)$、$D_p(T)$ 分别为 $T$ 到上述两个集合的距离。
+令 $\mathcal S_N=F_N(\mathcal U)$，并令 $\mathcal S_{N,p}=F_N(\mathcal U_p)$。记 $D(T)$ 和 $D_p(T)$ 分别为 $T$ 到上述两个集合的距离。
 
 ## 逐阶估计
 
@@ -29,7 +29,7 @@ $$
 
 $$
 \begin{aligned}
-\frac{a}{\sqrt N\,(p+1)^2}
+\frac{a}{\sqrt{N}(p+1)^2}
 &\le D_p(F_N(V))\\
 &\le d_{H,N}(\mathcal S_N,\mathcal S_{N,p})\\
 &=\sup_{T\in L^2(\mu;\mathbb R^N)}\big(D_p(T)-D(T)\big)\\

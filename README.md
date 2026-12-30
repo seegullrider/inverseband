@@ -15,22 +15,22 @@ For quasi-momentum $k$ in the first Brillouin zone of $B\mathbb Z^2$, consider t
 $$
 (H_U(k)\psi)_j
 = c\lVert Bj+k\rVert^2\psi_j
-+ \sum_{m\in\mathbb Z^2}
++\sum_{m\in\mathbb Z^2}
 e^{-\sigma^2\lVert Bm\rVert^2/2}\widehat U(m)\psi_{j-m}.
 $$
 
 Let $F_N(U)$ be its first $N$ ordered eigenvalues as functions of $k$, counted with multiplicity. Equip the profile space with the norm
 
 $$
-\lVert f\rVert_N^2=\frac1N\sum_{j=1}^N\int |f_j(k)|^2\,d\mu(k),
+\lVert f\rVert_N^2=\frac1N\sum_{j=1}^N\int |f_j(k)|^2\thinspace d\mu(k),
 $$
 
-where $\mu$ is normalized Lebesgue measure on the zone. Set $\mathcal S_N=F_N(\mathcal U)$ and $\mathcal S_{N,p}=F_N(\mathcal U_p)$. The operator retains all Fourier modes at every $p$. Its [periodic $H^2$ domain](BlochApprox/BlochSobolev.lean) and the [action on plane waves](BlochApprox/FourierDifferential.lean) are also formalized.
+where $\mu$ is normalized Lebesgue measure on the zone. Set $\mathcal S_N=F_N(\mathcal U)$ and $\mathcal S_{N,p}=F_N(\mathcal U_p)$. The operator retains all Fourier modes at every $p$. Its [periodic H² domain](BlochApprox/BlochSobolev.lean) and the [action on plane waves](BlochApprox/FourierDifferential.lean) are also formalized.
 
 **For every $\varepsilon>0$ there are $V\in\mathcal U$ and $a>0$** with $0<\int(M-V)<\varepsilon$ such that, simultaneously for all $N\ge1$ and $p\ge0$,
 
 $$
-\frac{a}{\sqrt N\,(p+1)^2}
+\frac{a}{\sqrt{N}(p+1)^2}
 \le \operatorname{dist}_N\big(F_N(V),\mathcal S_{N,p}\big)
 \le d_{H,N}\big(\mathcal S_N,\mathcal S_{N,p}\big)
 \le \frac{C(B,M,\sigma)}{(p+2)^2}.
