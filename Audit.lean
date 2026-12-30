@@ -3,6 +3,11 @@ import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean -DwarningAsError=true Audit.lean`. -/
 
+#check BlochApprox.ND.maximum_gap
+#check BlochApprox.ND.translation_gap_fixed_mass
+#check BlochApprox.ND.translation_gap_w11
+#check BlochApprox.ND.Quartic.counterexample
+#check BlochApprox.ND.Quartic.quartic_family
 #check BlochApprox.ND.sharp_sandwich
 #check BlochApprox.ND.sharp_sandwich_c1
 #check BlochApprox.ND.first_order_upper

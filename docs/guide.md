@@ -29,6 +29,8 @@ Write $f=M-U$ and $v=G\ast f$. Thus $0\le f\le 2M$. A translation of $v$ has the
 
 [`positive_trial`](../BlochApprox/ND/Trial.lean) and [`uniform_score`](../BlochApprox/ND/Score.lean) control the maxima of $D-4C(A-t)^2$ for small $t$, where $D\le CA^2$. Compactness of the normalized fields and derivatives follows by viewing $f/m$ as a probability density. This is why the witness can have $0<\int(M-V)<\varepsilon$ without imposing smoothness or a prescribed interface on the witness.
 
+The [weak-derivative and prescribed-mass extensions](curvature.md) isolate the role of the box constraint. The same note gives a counterexample to quadratic growth in distance to the optimizer set.
+
 ## Why two ordinary band averages work
 
 1. [`band_count`](../BlochApprox/ND/Bands.lean) identifies the variational value with the threshold count of orthonormal solutions of the full Fourier eigenvalue equations. [`op_wave`](../BlochApprox/ND/Potential.lean) identifies the potential action with multiplication in position space. The underlying [variational argument](../BlochApprox/BlochVariational.lean) and [compact resolvent construction](../BlochApprox/BlochSpectrum.lean) work with all reciprocal modes.

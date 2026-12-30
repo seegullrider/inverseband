@@ -58,6 +58,10 @@ The lower bound has a factor $1/\sqrt{N}$. The two-sided asymptotic is for fixed
 - [A three-mode example](BlochApprox/ND/Cosine.lean) takes $G(x)=1+\alpha\cos(2\pi j\cdot x)$ with $j\ne0$ and $\alpha\ne0$. Every potential has Fourier support inside $\lbrace 0,j,-j\rbrace$, yet the sharp rate persists. A constant kernel only sees the mean and gives zero error for every cutoff.
 - [A slope budget](BlochApprox/ND/SlopeSharp.lean) gives the same exponent. Allow every bounded source with coordinate Lipschitz constant at most $L$. The worst-case best RMS error is $\Theta(L^{-2})$ for fixed $N$.
 
+## A slope bound without quadratic growth
+
+The [abstract curvature theorem](docs/curvature.md) also holds for $W^{1,1}$ kernels and prescribed mass. A [one-dimensional counterexample](BlochApprox/ND/Counterexample.lean) has tangent Hessian $8$ at every maximizer, yet the loss is exactly $\delta^4$ along a family at $L^1$ distance $\delta$ from the entire optimizer set. Even smooth competitors violate local quadratic growth. These extensions concern the abstract theorem. The band estimates above retain their stated hypotheses.
+
 ## Arbitrary target data
 
 Let $S$ and $S_p$ be the full and degree-limited profile images in the RMS Hilbert space on $O$. Both sets are compact. The best fits are attained and at each cutoff
