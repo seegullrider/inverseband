@@ -31,12 +31,12 @@ where $\mu$ is normalized Lebesgue measure on the zone. Set $\mathcal S_N=F_N(\m
 
 $$
 \frac{a}{\sqrt{N}(p+1)^2}
-\le \operatorname{dist}_N\big(F_N(V),\mathcal S_{N,p}\big)
+\le d_N\big(F_N(V),\mathcal S_{N,p}\big)
 \le d_{H,N}\big(\mathcal S_N,\mathcal S_{N,p}\big)
 \le \frac{C(B,M,\sigma)}{(p+2)^2}.
 $$
 
-Here $d_{H,N}$ denotes Hausdorff distance in the stated norm. The [upper bound](BlochApprox/QuadraticBound.lean) permits
+Here $d_N(f,A)$ is the distance from a profile $f$ to a set $A$ in the stated norm, and $d_{H,N}$ is the corresponding Hausdorff distance. The [upper bound](BlochApprox/QuadraticBound.lean) permits
 
 $$
 C(B,M,\sigma)=\frac{\pi^2 M}{2}
