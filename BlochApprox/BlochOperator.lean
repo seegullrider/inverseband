@@ -44,10 +44,10 @@ theorem coefficientMultiplication_rayleigh (U : Cell → ℝ) (hU : Measurable U
   rw [LinearIsometryEquiv.symm_apply_apply]
   exact waveMultiplication_rayleigh U hU hcap _
 
-theorem shifted_sublevels {P : Type*} [NormedAddCommGroup P] (G : Grid → P)
-    (hG : ∀ A : ℝ, {m : Grid | ‖G m‖ ^ 2 ≤ A}.Finite)
+theorem shifted_sublevels {D : ℕ} {P : Type*} [NormedAddCommGroup P] (G : GridD D → P)
+    (hG : ∀ A : ℝ, {m : GridD D | ‖G m‖ ^ 2 ≤ A}.Finite)
     {c : ℝ} (hc : 0 < c) (k : P) (A : ℝ) :
-    {m : Grid | c * ‖G m + k‖ ^ 2 ≤ A}.Finite := by
+    {m : GridD D | c * ‖G m + k‖ ^ 2 ≤ A}.Finite := by
   let t := Real.sqrt (max 0 (A / c))
   apply (hG ((t + ‖k‖)^2)).subset
   intro m hm

@@ -11,16 +11,18 @@ noncomputable section
 
 namespace BlochApprox.Harmonics
 
+variable {dim : ℕ}
+
 local instance instBlochResolventLpTwo : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
 
-private def diagonal (d : Grid → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d m| ≤ A) :
-    CoeffSpace →L[ℂ] CoeffSpace := by
-  let f (v : CoeffSpace) : CoeffSpace := ⟨mulCoeffs d v, mem_coeff_of_pointwise_le
+def diagonal (d : GridD dim → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d m| ≤ A) :
+    (Modes dim) →L[ℂ] Modes dim := by
+  let f (v : Modes dim) : Modes dim := ⟨mulCoeffs d v, mem_coeff_of_pointwise_le
     ((A : ℂ) • v) (fun m => by
       change ‖(d m : ℂ) * v m‖ ≤ ‖(A : ℂ) * v m‖
       simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hA]
       exact mul_le_mul_of_nonneg_right (hd m) (norm_nonneg _))⟩
-  have hnorm (v : CoeffSpace) : ‖f v‖ ≤ A * ‖v‖ := by
+  have hnorm (v : Modes dim) : ‖f v‖ ≤ A * ‖v‖ := by
     have h := coeff_norm_le_of_pointwise_le (f v) ((A : ℂ) • v) (fun m => by
       change ‖(d m : ℂ) * v m‖ ≤ ‖(A : ℂ) * v m‖
       simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hA]
@@ -39,11 +41,11 @@ private def diagonal (d : Grid → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d
         change (d m : ℂ) * (c * v m) = c * ((d m : ℂ) * v m)
         ring } A hnorm
 
-private theorem diagonal_apply (d : Grid → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d m| ≤ A)
-    (v : CoeffSpace) (m : Grid) :
+theorem diagonal_apply (d : GridD dim → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d m| ≤ A)
+    (v : Modes dim) (m : GridD dim) :
     diagonal d A hA hd v m = (d m : ℂ) * v m := rfl
 
-private theorem diagonal_norm_le (d : Grid → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d m| ≤ A) :
+theorem diagonal_norm_le (d : GridD dim → ℝ) (A : ℝ) (hA : 0 ≤ A) (hd : ∀ m, |d m| ≤ A) :
     ‖diagonal d A hA hd‖ ≤ A := by
   apply ContinuousLinearMap.opNorm_le_bound _ hA
   intro v
@@ -60,20 +62,20 @@ private theorem inverse_diag_bound {s : ℝ} (hs : 1 ≤ s) (e : ℝ) (he : 0 �
   rw [abs_of_nonneg (inv_nonneg.2 (by linarith))]
   exact (inv_le_inv₀ (by linarith) hp).2 (by linarith)
 
-private def freeInverse (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m) (s : ℝ) (hs : 1 ≤ s) :
-    CoeffSpace →L[ℂ] CoeffSpace :=
+private def freeInverse (e : GridD dim → ℝ) (he : ∀ m, 0 ≤ e m) (s : ℝ) (hs : 1 ≤ s) :
+    (Modes dim) →L[ℂ] Modes dim :=
   diagonal (fun m => (e m + s)⁻¹) s⁻¹ (inv_nonneg.2 (by linarith))
     (fun m => inverse_diag_bound hs _ (he m))
 
-private theorem freeInverse_apply (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m) (s : ℝ) (hs : 1 ≤ s)
-    (v : CoeffSpace) (m : Grid) :
+private theorem freeInverse_apply (e : GridD dim → ℝ) (he : ∀ m, 0 ≤ e m) (s : ℝ) (hs : 1 ≤ s)
+    (v : Modes dim) (m : GridD dim) :
     freeInverse e he s hs v m = ((e m + s : ℝ) : ℂ)⁻¹ * v m := by
   rw [freeInverse, diagonal_apply, Complex.ofReal_inv]
 
-private theorem freeInverse_norm_le (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m) (s : ℝ) (hs : 1 ≤ s) :
+private theorem freeInverse_norm_le (e : GridD dim → ℝ) (he : ∀ m, 0 ≤ e m) (s : ℝ) (hs : 1 ≤ s) :
     ‖freeInverse e he s hs‖ ≤ s⁻¹ := diagonal_norm_le _ _ _ _
 
-private theorem freeInverse_compact (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
+private theorem freeInverse_compact (e : GridD dim → ℝ) (he : ∀ m, 0 ≤ e m)
     (hf : ∀ A : ℝ, {m | e m ≤ A}.Finite) (s : ℝ) (hs : 1 ≤ s) :
     IsCompactOperator (freeInverse e he s hs) := by
   let D := freeInverse e he s hs
@@ -87,7 +89,7 @@ private theorem freeInverse_compact (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
   apply subset_closure
   refine ⟨(D.le_opNorm v).trans
     ((mul_le_of_le_one_left (norm_nonneg _) hnorm).trans hvn), fun S => ?_⟩
-  have hpoint (m : Grid) : e m * ‖D v m‖ ^ 2 ≤ ‖v m‖ ^ 2 := by
+  have hpoint (m : GridD dim) : e m * ‖D v m‖ ^ 2 ≤ ‖v m‖ ^ 2 := by
     have hp : 0 < e m + s := by linarith [he m]
     have hsplit : e m ≤ (e m + s) ^ 2 := by
       have h₁ : 1 ≤ e m + s := by linarith [he m]
@@ -106,13 +108,13 @@ private theorem freeInverse_compact (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
 /-- The inverse of the positive shift of the diagonal kinetic operator
 plus any bounded potential is compact. The coordinate identity uniquely
 specifies the inverse for every right-hand side. -/
-theorem compact_shifted_inverse (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
-    (hf : ∀ A : ℝ, {m | e m ≤ A}.Finite) (B : CoeffSpace →L[ℂ] CoeffSpace)
+theorem compact_shifted_inverse (e : GridD dim → ℝ) (he : ∀ m, 0 ≤ e m)
+    (hf : ∀ A : ℝ, {m | e m ≤ A}.Finite) (B : Modes dim →L[ℂ] Modes dim)
     (s : ℝ) (hs : 1 ≤ s) (hsB : ‖B‖ < s) :
-    ∃ R : CoeffSpace →L[ℂ] CoeffSpace, IsCompactOperator R ∧
+    ∃ R : Modes dim →L[ℂ] Modes dim, IsCompactOperator R ∧
       ∀ u v, R u = v ↔ ∀ m, ((e m + s : ℝ) : ℂ) * v m + B v m = u m := by
   let D := freeInverse e he s hs
-  let A : CoeffSpace →L[ℂ] CoeffSpace := 1 + B * D
+  let A : Modes dim →L[ℂ] Modes dim := 1 + B * D
   have hsmall : ‖-(B * D)‖ < 1 := by
     rw [norm_neg]
     refine (norm_mul_le B D).trans_lt ?_
@@ -121,15 +123,15 @@ theorem compact_shifted_inverse (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
     exact hsB
   have hunit : IsUnit A := by simpa only [A, sub_neg_eq_add] using isUnit_one_sub_of_norm_lt_one hsmall
   obtain ⟨a, ha⟩ := hunit
-  let C : CoeffSpace →L[ℂ] CoeffSpace := (↑a⁻¹ : CoeffSpace →L[ℂ] CoeffSpace)
+  let C : Modes dim →L[ℂ] Modes dim := (↑a⁻¹ : Modes dim →L[ℂ] Modes dim)
   have hac : A * C = 1 := by rw [← ha]; exact a.mul_inv
   have hca : C * A = 1 := by rw [← ha]; exact a.inv_mul
   refine ⟨D * C, (freeInverse_compact e he hf s hs).comp_clm C, fun u v => ?_⟩
   constructor
   · intro hv m
     have hv' : D (C u) = v := hv
-    have heq : A (C u) = u := congrArg (fun T : CoeffSpace →L[ℂ] CoeffSpace => T u) hac
-    have hz := congrArg (fun z : CoeffSpace => z m) heq
+    have heq : A (C u) = u := congrArg (fun T : Modes dim →L[ℂ] Modes dim => T u) hac
+    have hz := congrArg (fun z : Modes dim => z m) heq
     change (C u) m + (B (D (C u))) m = u m at hz
     rw [hv'] at hz
     have hm : ((e m + s : ℝ) : ℂ) * v m = (C u) m := by
@@ -152,14 +154,14 @@ theorem compact_shifted_inverse (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
     have haz : A z = u := by
       change z + B (D z) = u
       rw [hz, show z = u - B v from rfl, sub_add_cancel]
-    have hcz : C (A z) = z := congrArg (fun T : CoeffSpace →L[ℂ] CoeffSpace => T z) hca
+    have hcz : C (A z) = z := congrArg (fun T : Modes dim →L[ℂ] Modes dim => T z) hca
     change D (C u) = v
     rw [← haz, hcz, hz]
 
-theorem compact_symmetric_shifted_inverse (e : Grid → ℝ) (he : ∀ m, 0 ≤ e m)
-    (hf : ∀ A : ℝ, {m | e m ≤ A}.Finite) (B : CoeffSpace →L[ℂ] CoeffSpace)
+theorem compact_symmetric_shifted_inverse (e : GridD dim → ℝ) (he : ∀ m, 0 ≤ e m)
+    (hf : ∀ A : ℝ, {m | e m ≤ A}.Finite) (B : Modes dim →L[ℂ] Modes dim)
     (hB : B.toLinearMap.IsSymmetric) (s : ℝ) (hs : 1 ≤ s) (hsB : ‖B‖ < s) :
-    ∃ R : CoeffSpace →L[ℂ] CoeffSpace, IsCompactOperator R ∧ R.toLinearMap.IsSymmetric ∧
+    ∃ R : Modes dim →L[ℂ] Modes dim, IsCompactOperator R ∧ R.toLinearMap.IsSymmetric ∧
       ∀ u v, R u = v ↔ ∀ m, ((e m + s : ℝ) : ℂ) * v m + B v m = u m := by
   obtain ⟨R, hc, hR⟩ := compact_shifted_inverse e he hf B s hs hsB
   refine ⟨R, hc, ?_, hR⟩

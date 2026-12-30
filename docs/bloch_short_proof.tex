@@ -1,0 +1,282 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{16495A}
+\definecolor{dim}{HTML}{526570}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,pdftitle={A quadratic approximation barrier for Bloch bands},pdfauthor={inverseband project}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{dim}Spectral approximation}
+\fancyhead[R]{\sffamily\small\color{dim}Bloch bands \enspace / \enspace Lean 4}
+\fancyfoot[R]{\sffamily\color{dim}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newcommand{\heading}[1]{\par\medskip{\sffamily\bfseries\Large\color{ink}#1\par}\smallskip}
+\newcommand{\key}[1]{\textbf{\color{ink}#1}}
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\V}{\mathcal V}
+\newcommand{\B}{\mathcal B}
+\newcommand{\av}{\operatorname{avg}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\dt}{\mathrm d}
+\newcommand{\pp}{\partial}
+\newcommand{\repo}{https://github.com/seegullrider/inverseband}
+\newcommand{\formal}[2]{\href{\repo/blob/main/BlochApprox/ND/#1.lean}{\texttt{#2}}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\tr}{\tau}
+\newcommand{\vol}[1]{\lvert #1\rvert}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+{\sffamily\bfseries\LARGE\color{ink}A quadratic approximation barrier for Bloch bands\par}
+\smallskip
+A bounded periodic source is smoothed before it enters a Schrödinger operator.
+How much accuracy is lost if only finitely many Fourier coefficients of the source
+are available and all can be optimized jointly? Two averages of the lowest band
+already force a sharp quadratic error, even for a kernel passing just three modes.
+
+\heading{1\quad Model and sharp rate}
+On $\T^d=\R^d/\Z^d$ with unit volume take $d\ge1$, $B\in GL_d(\R)$ and $c,M>0$.
+Let $G\in C^1(\T^d;\R)$ be nonconstant with $\int G=1$. Here $G$ may change sign.
+Write $\U$ for real measurable $U$ with $|U|\le M$ and
+$\U_p$ for those with $\widehat U(j)=0$ outside $[-p,p]^d$. In the basis $e_j(x)=e^{2\pi i j\cdot x}$, $j\in\Z^d$, take
+\[
+ T_k e_j=c|Bj+k|^2 e_j,\qquad H_U(k)=T_k+\mathsf M_{G*U},
+\]
+where $\mathsf M_v$ multiplies by $v$. Every fiber acts on the full Hilbert space.
+The free diagonal has compact resolvent, and the perturbation is bounded and
+self-adjoint. Denote the ordered eigenvalues with multiplicity by $E_n(U,k)$,
+starting at $n=1$. For the first zone $\Omega=\{k:|k|\le|Bj+k|\ \forall j\in\Z^d\}$ and any measurable
+$O\subseteq\Omega$ of positive volume, set
+\[
+ R_{N,O}(U,V)^2=\frac{1}{N|\Omega|}\sum_{n=1}^N
+ \int_O |E_n(U,k)-E_n(V,k)|^2\,\dt k,\qquad
+ \E_{N,O}(p)=\sup_{V\in\U}\inf_{U\in\U_p}R_{N,O}(U,V).
+\]
+\key{Theorem.} For every $\varepsilon>0$ there exist $V\in\U$ with
+$0<\int(M-V)<\varepsilon$ and $a>0$ such that for every $N\ge1$ there is
+$C_N>0$ satisfying, for every integer $p\ge0$,
+\[
+ \frac{a}{\sqrt N(p+1)^2}
+ \le \inf_{U\in\U_p}R_{N,O}(U,V)
+ \le \E_{N,O}(p)\le \E_{N,\Omega}(p)
+ \le \frac{C_N}{(p+2)^2}. \tag{1}
+\]
+If all pure second partials $\pp_i^2G$ are continuous, $C_N$ can be chosen
+independently of $N$, $B$ and $c$. With coordinate Lipschitz budget $L$ in place
+of degree $p$ the sharp rate is $(1+L)^{-2}$ for fixed $N$.
+No assumption on crossings or separation of the observed bands is needed.
+
+\key{Two scalar measurements.}
+There are disjoint compact sets $P,Q\subset O$ of positive volume, chosen using
+only $B,O$, and a fixed target as in (1) for which the sum of the absolute
+errors in the two averages of $E_1$ is bounded below by $a'/(p+1)^2$, $a'>0$. For $G\ge0$, any
+\emph{one} probability average of a fixed ordered eigenvalue can be matched by
+a constant source. Indeed $\norm{G*U}\le M$, so min--max places the average
+within $M$ of the free value, and a constant shifts the spectrum by that constant.
+
+\key{Scope.} For $G=1+\alpha\cos(2\pi j\cdot x)$, $j\ne0$, $\alpha\ne0$,
+all attainable potentials have support in $\{0,j,-j\}$ in Fourier space.
+Equation (1) still holds. For $G=1$ the mean of the target source fits every band
+exactly. \par
+\key{Geometry.} In the corresponding RMS Hilbert space, let $S$ and $S_p$ denote
+the two profile images. They are compact by weak-star compactness of the source
+classes and continuity after convolution. Since $S_p\subset S$,
+$\E_{N,O}(p)=d_H(S,S_p)=\sup_T(d(T,S_p)-d(T,S))$.
+Consequently $d(T,S_p)\to0$ exactly for $T\in S$.
+\par\smallskip
+{\small\key{Lean 4.} \formal{Sharp}{sharp\_rate},
+\formal{SlopeSharp}{joint\_sandwich},
+\formal{TwoMeans}{two\_averages},
+\formal{Exact}{one\_average\_exact},
+\formal{Cosine}{cosine\_rate}.}
+\newpage
+\heading{2\quad A general obstruction for two observations}
+Fix $H>0$ and let $\B=\{f:0\le f\le H\}$ be the measurable box. Set $v=G*f$,
+$m=\int f=\int v$ and $\V=G*\B$. The box is weak-star compact in $L^\infty$.
+Convolution maps it continuously into $C^1$ since the translates of $G,\pp_iG$
+form compact sets of $L^1$. Thus $\V$ is compact. Let $L(f)$ be the least $L$
+with $|f(x+s\mathbf e_i)-f(x)|\le L|s|$ on all coordinate lines, using a Lipschitz representative.
+
+\key{Curvature lemma.} Suppose $J$ is continuous on $\V$ and $C^2$ in the
+supremum norm near its maximizers. If at every maximizer $v$ some $i$ satisfies
+$J''(v)[\pp_i v,\pp_i v]>0$, then for some $b>0$ every finite-slope $f\in\B$ obeys
+\[
+ \max_{\V} J - J(G*f) \ \ge\ b(1+L(f))^{-2}. \tag{2}
+\]
+Otherwise take $f_n$ with rescaled gap tending to zero and $v_n=G*f_n\to v$
+in $C^1$ for a maximizer $v$. Choose $i$ as above. Put
+$Y(r)=\min(H-\eta,\max(\eta,r))$, $0<2\eta<H$, and let $\tr_s$ translate by
+$s\mathbf e_i$. For $s=\delta/(1+L(f_n))$, $0<\delta\le\eta/2$, define
+\[
+ w_n=\frac{\tr_sY(f_n)-Y(f_n)}{s},\qquad z_n=G*w_n .
+\]
+Both $f_n\pm s w_n$ lie in the box. The increment is at most $\eta/2$ and
+vanishes wherever $f_n$ is within $\eta/2$ of an endpoint. Moreover
+\[
+ \norm{z_n-\pp_i v_n}\le H\norm{(\tr_s G-G)/s-\pp_iG}+\eta\norm{\pp_iG}.
+\]
+Choose $\eta$, then $\delta$, small. For large $n$,
+$J''(v_n+r z_n)[z_n,z_n]\ge b_0>0$ for $|r|\le s$. Hence
+$2(\max J-J(v_n))\ge J(v_n+s z_n)+J(v_n-s z_n)-2J(v_n)\ge b_0s^2$,
+a contradiction. The two comparison sources need only satisfy the box constraint.
+
+\key{Producing the curvature.} Take continuous $A,D$ on $\V$ with $C^2$ extensions
+near zero in $C^0$, satisfying $A(v)\ge m$, $A(0)=D(0)=0$, $A'(0)z=\int z$ and
+$D'(0)=0$. Suppose $q(z)=D''(0)[z,z]/2\ge0$, its null space contains constants
+and is stable under translations, and $q(v_0)>0$ for some $v_0\in\V$.
+Then $q(w)>0$ for $w\in C^1$ implies $q(\pp_i w)>0$ for some $i$.
+Indeed, otherwise every translate of $w$ has the same image in the quotient by
+the closed null space, by integrating coordinate derivatives in $C^0$. Averaging the
+translates gives a constant, a contradiction.
+
+Since $\norm v\le m\norm G$, Taylor expansion and compactness give $D\le C A^2$
+for some $C>0$. Choose $t=A(s v_0)$ for small $s>0$ and maximize
+$J_t=D-4C(A-t)^2$. The trial $s v_0$ gives $\max J_t\ge b_1t^2$ with $b_1>0$
+since $t=s\int v_0+O(s^2)$ and $D(sv_0)=s^2 q(v_0)+o(s^2)$.
+At $A\ge2t$ the score is nonpositive. Hence every maximizer has
+$0<m\le A<2t$ and $D\ge b_1t^2$.
+If curvature failed along a sequence $t\downarrow0$, pass to a subsequence
+$w=v/m\to w_*$ in $C^1$. These normalized fields are precompact by convolution
+with the probability measures $f\,\dt x/m$. Dividing $D(v)$ by $m^2$ gives $q(w_*)\ge b_1/4$.
+Pick $i$ with $q(\pp_i w_*)>0$. Since $\int\pp_i w_*=0$,
+$J_t''(v)[\pp_i w,\pp_i w]\to 2q(\pp_i w_*)>0$, contradicting failure of positive curvature along $\pp_i v=m\pp_i w$.
+
+Fix such a $t<\varepsilon/2$ and any maximizer $v_*=G*f_*$. By (2) and Lipschitz
+continuity of the scalar score on the compact observation range,
+\[
+ |A(v)-A(v_*)|+|D(v)-D(v_*)|\ \gtrsim\ (1+L(f))^{-2}. \tag{3}
+\]
+\noindent{\small\key{Lean 4.} \formal{Obstruction}{translation\_gap}, \formal{Obstruction}{convolution\_obstruction}.}
+\newpage
+\heading{3\quad How the lowest band supplies both observations}
+\key{Choosing the sets.} Remove the countably many hyperplanes $|k|=|Bj+k|$,
+$j\ne0$, and take compact $F\subset O$ of positive volume in the remainder.
+On $F$, $\Delta_j(k)=c(|Bj+k|^2-|k|^2)$ is bounded below by some $\gamma>0$
+for all $j\ne0$, by compactness and uniform divergence as $|j|\to\infty$.
+
+Take an open neighborhood of $F$ of volume less than $4|F|/3$.
+For small $a$, $F$ and $F\pm a$ lie in it, so their triple intersection has
+positive volume by inclusion--exclusion. Choose $a$ with $a\cdot Bj\ne0$ for every $j\ne0$, avoiding
+countably many hyperplanes. A finite cover by closed balls of radius $|a|/3$
+gives a compact part $P$ of the intersection of positive volume in one ball.
+Then $P,P+a,P-a$ are disjoint subsets of $F$. Put $Q=(P+a)\cup(P-a)$.
+
+\key{The observations.} Set $f=M-U$, $H=2M$, $v=G*f$, so $H_U(k)=T_k+M-\mathsf M_v$.
+For general real $v\in C(\T^d)$ write
+\[
+ \ell_k(v)=c|k|^2-\lambda_1(T_k-\mathsf M_v),\quad
+ A(v)=\av_{k\in P}\ell_k(v),\quad D(v)=2\big(\av_{k\in Q}\ell_k(v)-A(v)\big).
+\]
+Here $\av$ uses the volume of the indicated set. Min--max gives continuity,
+and testing the constant wave gives $\ell_k(v)\ge\int v$.
+
+\key{A uniform eigenvalue calculation.} Let $R_k$ be diagonal with entries
+$\Delta_j(k)^{-1}$ for $j\ne0$ and zero at $j=0$. With the constant wave $e_0$,
+solve on $C(F,\ell^2)$, viewed as a real Banach space,
+\[
+ w_k=R_k\big(\mathsf M_v(e_0+w_k)-s_k w_k\big),\qquad
+ s_k=\operatorname{Re}\langle e_0,\mathsf M_v(e_0+w_k)\rangle. \tag{4}
+\]
+The $R_k$ have norm at most $\gamma^{-1}$ and are strongly continuous by
+finite-mode approximation. The right side is smooth and has zero $w$ derivative
+at $(v,w)=(0,0)$. The implicit function theorem gives a $C^2$ solution near
+zero, with $w(0)=0$ and $w'(0)v=(R_k\mathsf M_v e_0)_k$.
+
+To identify $s_k$, take any ground state of $T_k-\mathsf M_v$. Min--max gives
+$|\ell_k(v)|\le\norm v$. If $3\norm v<\gamma$, the gap forces a nonzero constant
+component. Scale the state to $e_0+z$ with $z_0=0$. Its rows give (4) with $z$
+and $\ell_k(v)$ in place of $w_k$ and $s_k$. Subtracting the equations gives
+$\gamma\|z-w_k\|_2\le3\norm v\|z-w_k\|_2$ when $\|w_k\|_2\le1$.
+Thus $s_k=\ell_k(v)$ uniformly near zero. This is the reduced-resolvent method
+for a simple eigenvalue \href{https://arxiv.org/pdf/1703.09425v2\#page=14}{[1]}.
+
+\key{The sign.} Substituting $w'(0)$ into (4) gives, uniformly on $F$,
+\[
+ \ell_k(v)=\int v+\sum_{j\ne0}\frac{|\widehat v(j)|^2}{\Delta_j(k)}
+             +o(\norm v^2).
+\]
+The first term comes from the constant wave. Parseval and the gap justify summation.
+Averaging and subtracting give $D'(0)=0$ and
+\[
+ q(v)=\sum_{j\ne0}|\widehat v(j)|^2\,\av_{k\in P}
+ \left(\frac1{\Delta_j(k+a)}+\frac1{\Delta_j(k-a)}-\frac2{\Delta_j(k)}\right).
+\]
+Every weight is strictly positive by strict convexity of $1/x$ and $a\cdot Bj\ne0$.
+Only constants lie in the null space. To get $v_0$, choose $G(x)>G(y)$, put
+$h(z)=G(x-z)-G(y-z)$ and take a small positive multiple of $h_+$ as $f_0$.
+Then $(G*f_0)(x)>(G*f_0)(y)$. The observations satisfy every hypothesis on page 2.
+
+{\small\key{Lean 4.} \formal{Disjoint}{disjoint\_patches},
+\formal{Row}{identify\_loss}, \formal{Response}{observe\_smooth},
+\formal{QuadraticKernel}{quadratic\_strict}.}
+\newpage
+\heading{4\quad Passing to bands and matching the lower bound}
+\key{Lower bound.} Set $V=M-f_*$. For any $U$, write $e_S$ for the difference
+of the averages of $E_1$ over $S$ for $U,V$. The left side of (3) is at most
+$3|e_P|+2|e_Q|$, while $|e_S|\le (|\Omega|/|S|)^{1/2}\sqrt N R_{N,O}(U,V)$
+for $S=P,Q$. A bounded source in $\U_p$ agrees almost everywhere with a
+trigonometric polynomial obeying the same bound. Coordinate Bernstein
+\href{https://arxiv.org/pdf/1903.10801\#page=3}{[2]} gives $L(M-U)\le 2\pi pM$.
+Lean proves the sufficient $4\pi(p+1)M$ directly with two shifted Fejér kernels.
+This proves the lower side of (1), with the same $V$ for all $p,N$.
+
+\key{An admissible approximation.} Set $\theta=\pi/(p+2)$,
+$b_j=\sin((j+1)\theta)$ for $0\le j\le p$ and $b_{-1}=b_{p+1}=0$.
+Use the sine coefficients of \href{https://arxiv.org/pdf/cond-mat/0504627\#page=8}{[3]} to define
+\[
+ K_p(s)=\frac{|\sum_{j=0}^{p} b_j e^{2\pi i j s}|^2}{\sum_{j=0}^{p} b_j^2},
+ \qquad \int_{-1/2}^{1/2} s^2 K_p(s)\,\dt s
+ \le 1-\widehat K_p(1)=1-\cos\theta\le \theta^2/2 .
+\]
+Indeed $s^2\le 1-\cos(2\pi s)$ on this interval and
+$b_{j-1}+b_{j+1}=2\cos\theta\, b_j$. The even kernel is nonnegative of mass
+one and degree $p$. With $K=K_p^{\otimes d}$, take $U=K*W\in\U_p$ for arbitrary
+$W\in\U$. Then $G*U=K*v$ for $v=G*W$. With continuous pure second partials,
+averaging the central differences one coordinate at a time gives
+$\norm{K*v-v}\le M\norm{K*G-G}=O((p+2)^{-2})$. Min--max transfers this
+uniform estimate to every ordered energy.
+
+\key{Why one derivative suffices for fixed $N$.} For both fields
+$\norm v,\norm{K*v}\le M\norm G$. In the min--max formulas for $n\le N$ one
+can restrict to subspaces whose unit vectors satisfy
+$\sum_j |Bj|^2|\widehat u(j)|^2\le R_N^2$. Indeed a fixed $N$-mode trial space
+gives a uniform upper bound over the compact zone. A subspace with a vector
+exceeding a sufficiently large bound costs more, by
+$\|(|Bj+k|\widehat u(j))_j\|_2\ge\|(|Bj|\widehat u(j))_j\|_2-|k|$.
+
+For such $u$, $\|\tr_s u-u\|_2\le 2\pi\|B^{-1}\|R_N |s|$ along any axis by
+Parseval. Also $\norm{\tr_s v-v}\le M\max_i\norm{\pp_iG}|s|$.
+With $D_u(h)=\int h|u|^2$ a change of variables gives
+\[
+ |D_u(\tr_s v+\tr_{-s}v-2v)| =
+ |(D_u-D_{\tr_s u})(\tr_s v-v)|
+ \le 2\|\tr_s u-u\|_2\norm{\tr_s v-v}.
+\]
+The right side is bounded by $C_N' s^2$ for all translates of $v$.
+Let $K_i*$ denote averaging in coordinate $i$ alone and put
+$v_i=K_i*\cdots*K_1*v$, $v_0=v$. Evenness and the moment bound give
+\[
+ |D_u(v_i-v_{i-1})|\le C_N'\theta^2/4,\qquad
+ |D_u(K*v-v)|\le d C_N'\theta^2/4 .
+\]
+Min--max proves (1). For a slope budget $L$, take
+$p=\lfloor L/(2\pi M)\rfloor$ and use Bernstein. \hfill$\square$
+
+{\small\key{Lean 4.} \formal{Expectation}{energyShift\_bound},
+\formal{FormComparison}{first\_order\_upper}, \formal{Upper}{fourier\_upper},
+\formal{SlopeSharp}{sharp\_slope}.}
+
+{\small
+\key{Sources.} [1] B. Kloeckner, \emph{Effective perturbation theory for linear operators}, Prop.~4.7 (v2).
+[2] H. Queffélec and R. Zarouf, \emph{On Bernstein's inequality for polynomials}, Thm.~1.1.
+[3] A. Weiße et al., \emph{The kernel polynomial method}, Eqs.~(66)--(69).
+\href{https://www.numdam.org/item/10.1051/cocv/2019031.pdf\#page=13}{Bakhta, Ehrlacher and Gontier (2020), §4.1},
+optimize a Fourier potential for a different one-dimensional fitting problem.
+The \href{\repo}{Lean library} and \href{\repo/blob/main/docs/proof.md}{earlier planar proof}
+give details and further references.\par}
+\end{document}

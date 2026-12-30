@@ -1,68 +1,84 @@
-# Sharp Fourier approximation of Bloch eigenvalue profiles
+# Sharp Fourier approximation of Bloch bands
 
-[Theorem in Lean](BlochApprox.lean) · [Proof guide](docs/proof.md) · [中文说明](docs/overview-zh.md)
+[Four-page proof](docs/bloch_short_proof.pdf) · [Theorems in Lean](BlochApprox/ND/Sharp.lean) · [Proof guide](docs/guide.md) · [中文说明](docs/overview-zh.md)
 
-How accurately can trigonometric polynomials approximate a family of periodic Schrödinger spectra? If the polynomial and the original function obey the same uniform bound **before Gaussian smoothing**, the Hausdorff distance between the two families decays as $\Theta(p^{-2})$.
+A periodic source is bounded in amplitude and smoothed by convolution. How well can its Bloch bands be fitted if the source is restricted to Fourier degree $p$ and **all coefficients may be reoptimized at every degree**?
 
-The lower bound holds against **every** polynomial of degree at most $p$ in each variable. One fixed profile witnesses the rate at every cutoff. The proof is formalized in Lean 4 with mathlib.
+For every fixed number of bands, the worst-case best RMS error over attainable targets is $\Theta(p^{-2})$. A single target witnesses the lower bound for **all** degrees and band counts. Two averages of the lowest band already suffice to detect the obstruction.
 
 ## The theorem
 
-Let $B\in GL_2(\mathbb R)$ and $c,M,\sigma>0$. Work on the unit torus with normalized Haar measure. Write $\mathcal U$ for the measurable real functions with $|U|\le M$ and $\mathcal U_p$ for the subclass with Fourier support in $[-p,p]^2$.
+Take any $d\ge 1$, $B\in GL_d(\mathbb R)$ and $c,M>0$. On the unit torus let $G$ be a real, nonconstant $C^1$ kernel with integral one. The kernel may change sign. Let $\mathcal U$ be the real measurable sources with $|U|\le M$ and $\mathcal U_p$ the subclass with Fourier support in $[-p,p]^d$.
 
-For quasi-momentum $k$ in the first Brillouin zone of $B\mathbb Z^2$, consider the operator on $\ell^2(\mathbb Z^2)$ given by
-
-$$
-(H_U(k)\psi)_j
-= c\lVert Bj+k\rVert^2\psi_j
-+\sum_{m\in\mathbb Z^2}
-e^{-\sigma^2\lVert Bm\rVert^2/2}\widehat U(m)\psi_{j-m}.
-$$
-
-Let $F_N(U)$ be its first $N$ ordered eigenvalues as functions of $k$, counted with multiplicity. Equip the profile space with the norm
+In the Fourier basis $e_j(x)=\exp(2\pi i j\cdot x)$, define
 
 $$
-\lVert f\rVert_N^2=\frac1N\sum_{j=1}^N\int |f_j(k)|^2\thinspace d\mu(k),
+H_U(k)=T_k+\mathsf{M}_{G\ast U},\qquad
+T_k e_j=c\lVert Bj+k\rVert^2 e_j,\qquad j\in\mathbb Z^d.
 $$
 
-where $\mu$ is normalized Lebesgue measure on the zone. Set $\mathcal S_N=F_N(\mathcal U)$ and $\mathcal S_{N,p}=F_N(\mathcal U_p)$. The operator retains all Fourier modes at every $p$. Its [periodic H² domain](BlochApprox/BlochSobolev.lean) and the [action on plane waves](BlochApprox/FourierDifferential.lean) are also formalized.
+Here $\mathsf{M}_{G\ast U}$ acts by multiplication in position space. The cutoff and the amplitude bound apply to $U$ **before convolution**. The [operator](BlochApprox/ND/Bands.lean) retains every wave mode.
 
-**For every $\varepsilon>0$ there are $V\in\mathcal U$ and $a>0$** with $0<\int(M-V)<\varepsilon$ such that, simultaneously for all $N\ge1$ and $p\ge0$,
+Let $\Omega$ be the first Brillouin zone and $O\subseteq\Omega$ any measurable subset of positive volume. For the first $N$ eigenvalues ordered with multiplicity, use the RMS error
+
+$$
+R_{N,O}(U,V)^2=
+\frac{1}{N|\Omega|}\sum_{n=1}^{N}\int_O
+|E_n(U,k)-E_n(V,k)|^2\,dk.
+$$
+
+The denominator uses the volume of the whole zone. After reoptimizing all coefficients, the worst-case error over attainable targets is
+
+$$
+\mathcal E_{N,O}(p)=\sup_{V\in\mathcal U}\inf_{U\in\mathcal U_p} R_{N,O}(U,V).
+$$
+
+For every $\varepsilon>0$ one can choose **a single source** $V\in\mathcal U$ with $0<\int(M-V)<\varepsilon$ and a constant $a>0$. For each $N\ge1$ there is a constant $C_N>0$ such that for every integer $p\ge0$,
 
 $$
 \frac{a}{\sqrt{N}(p+1)^2}
-\le d_N\big(F_N(V),\mathcal S_{N,p}\big)
-\le d_{H,N}\big(\mathcal S_N,\mathcal S_{N,p}\big)
-\le \frac{C(B,M,\sigma)}{(p+2)^2}.
+\le \inf_{U\in\mathcal U_p}R_{N,O}(U,V)
+\le \mathcal E_{N,O}(p)
+\le \mathcal E_{N,\Omega}(p)
+\le \frac{C_N}{(p+2)^2}.
 $$
 
-Here $d_N(f,A)$ is the distance from a profile $f$ to a set $A$ in the stated norm, and $d_{H,N}$ is the corresponding Hausdorff distance. The [upper bound](BlochApprox/QuadraticBound.lean) permits
+No gap hypothesis is imposed on the observed bands. The window can have empty interior. The lower constant may depend on the window, kernel, lattice, physical parameters and $\varepsilon$.
+
+| Assumption on $G$ | Upper bound | Lean proof |
+|---|---|---|
+| Continuous first partial derivatives | $C_N$ may depend on $N,B,c$ | [Fixed band count](BlochApprox/ND/FormComparison.lean) |
+| Also continuous pure second partials | A common constant for all $N,B,c$ | [All ordered energies](BlochApprox/ND/Upper.lean) |
+
+The lower bound has a factor $1/\sqrt{N}$. The two-sided asymptotic is for fixed $N$.
+
+## What forces the rate?
+
+- [Two disjoint regions](BlochApprox/ND/TwoMeans.lean) can be chosen using only the lattice and $O$. The sum of the absolute errors in the two regional averages of $E_1$ has a lower bound of order $(p+1)^{-2}$. For a nonnegative kernel, [one average](BlochApprox/ND/Exact.lean) of any individual ordered band can always be matched by a constant source.
+- [A three-mode example](BlochApprox/ND/Cosine.lean) takes $G(x)=1+\alpha\cos(2\pi j\cdot x)$ with $j\ne0$ and $\alpha\ne0$. Every potential has Fourier support inside $\lbrace 0,j,-j\rbrace$, yet the sharp rate persists. A constant kernel only sees the mean and gives zero error for every cutoff.
+- [A slope budget](BlochApprox/ND/SlopeSharp.lean) gives the same exponent. Allow every bounded source with coordinate Lipschitz constant at most $L$. The worst-case best RMS error is $\Theta(L^{-2})$ for fixed $N$.
+
+## Arbitrary target data
+
+Let $S$ and $S_p$ be the full and degree-limited profile images in the RMS Hilbert space on $O$. Both sets are compact. The best fits are attained and at each cutoff
 
 $$
-C(B,M,\sigma)=\frac{\pi^2 M}{2}
-\left(\sum_{m\in\mathbb Z^2}\lVert m\rVert^4
-e^{-\sigma^2\lVert Bm\rVert^2}\right)^{1/2}.
+\mathcal E_{N,O}(p)=d_H(S,S_p)=\sup_T\bigl(d(T,S_p)-d(T,S)\bigr).
 $$
 
-For each fixed $N$, [infinitely many distinct profiles](BlochApprox/SharpTargets.lean) attain the order $p^{-2}$. The lower constant may depend on the parameters and on the witness. The proof allows crossings and tied shortest reciprocal vectors.
+For any square-integrable target $T$, [the limiting error](BlochApprox/ND/Ambient.lean) is $d(T,S)$. It vanishes exactly for attainable data. [Infinitely many distinct profiles](BlochApprox/ND/Infinite.lean) have sharp order, accumulating at the constant-source profile.
 
-## What converges to zero?
+## Background and authorship
 
-For any square-integrable profile $T$, the distance from $T$ to $\mathcal S_{N,p}$ decreases to its distance to $\mathcal S_N$. The limit is zero exactly when $T\in\mathcal S_N$. A constant function already belongs to every Fourier class, so some profiles have zero error from the start.
+[Bakhta, Ehrlacher and Gontier (2020), §4.1](https://www.numdam.org/item/10.1051/cocv/2019031.pdf#page=13) optimize a finite Fourier potential in a one-dimensional inverse Hill problem. The question studied here is the asymptotic cost of a cutoff on a bounded source before smoothing, with a continuum of momenta and a full spectral operator. The [proof guide](docs/guide.md) explains the roles of classical perturbation theory, Bernstein's inequality and a positive kernel built from the sine coefficients of [Weiße et al. (2006)](https://arxiv.org/pdf/cond-mat/0504627#page=8).
 
-The uniform difference of the two distance functions is exactly the Hausdorff distance at each cutoff. This identity allows the same rate to be expressed either geometrically or as a statement about approximation errors.
+The human contributor posed the problem and directed the research. AI systems produced most of the mathematical derivation and Lean proofs. The formal statements and their dependencies can be checked independently.
 
-## Prior work and contribution
-
-[Bakhta, Ehrlacher and Gontier (2020), §4.1](https://www.numdam.org/item/10.1051/cocv/2019031.pdf#page=13) already formulated minimization over a full finite Fourier class in a one-dimensional band problem. Here the question is how fast the best possible error decreases as the degree grows, with a common amplitude bound before smoothing.
-
-The upper bound uses the sine coefficients in [Weiße et al. (2006), equations (66)–(69)](https://arxiv.org/pdf/cond-mat/0504627#page=8). The main step in the lower bound is to choose one profile using two averages of the lowest eigenvalue. A pair of admissible perturbations then separates that profile from **every** polynomial competitor, even when all coefficients are chosen afresh at each degree.
-
-The [proof guide](docs/proof.md) identifies the sources for each step and explains the separation argument. The [BibTeX bibliography](docs/references.bib) includes the mathematical and formalization references.
+The [original planar Gaussian proof](docs/proof.md) remains available, including its explicit upper constant, periodic $H^2$ domain and plane-wave calculation. See also the [bibliography](docs/references.bib).
 
 ## Check the proof
 
-Install Git and the Lean toolchain manager [elan](https://github.com/leanprover/elan). From the repository root run
+Install Git and [elan](https://github.com/leanprover/elan). Run the following from the repository root.
 
 ```sh
 lake exe cache get
@@ -70,16 +86,6 @@ lake --wfail build
 lake env lean -DwarningAsError=true Audit.lean
 ```
 
-The proof uses [Lean 4](https://doi.org/10.1007/978-3-030-79876-5_37) (v4.19.0). The [manifest](lake-manifest.json) pins [mathlib](https://arxiv.org/abs/1910.09336) and its dependencies. The [audit](Audit.lean) imports the library, shows the main statements and reports their axiom dependencies. The only permitted dependencies in the audit are `propext`, `Classical.choice` and `Quot.sound`.
+The project pins [Lean 4](lean-toolchain) v4.19.0 and [mathlib](lake-manifest.json). [Audit.lean](Audit.lean) prints the main statements and checks the axiom dependencies of every theorem in the project's modules, including private lemmas. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
 
-| Result | Lean declaration |
-|---|---|
-| Hausdorff rate | [BlochApprox.sharp_hausdorff](BlochApprox.lean) |
-| Uniform difference of distance functions | [BlochApprox.sharp_rate](BlochApprox.lean) |
-| Equality at each cutoff | [Many.hausdorff_eq](BlochApprox/ProfileDistance.lean) and [Many.worst_eq_worstFit](BlochApprox/TargetEquivalence.lean) |
-| Common witness and finite bounds | [Many.general_sandwich](BlochApprox/GeneralSharpness.lean) |
-| Lower bound against every polynomial | [Response.obstruction](BlochApprox/GeneralObstruction.lean) |
-| Criterion for zero limiting error | [Many.tendsto_zero_iff](BlochApprox/ProfileLimit.lean) |
-| Infinitely many sharp profiles | [Many.infinitely_many_targets](BlochApprox/SharpTargets.lean) |
-
-The short names in the table are relative to `BlochApprox.Harmonics`.
+[Library entry point](BlochApprox.lean) · [General theory](BlochApprox/ND.lean) · [LaTeX source](docs/bloch_short_proof.tex)

@@ -1,6 +1,62 @@
-# Proof of the sharp rate
+# The planar Gaussian theorem
 
-Use the [notation of the theorem](../README.md). Write $g_j=\exp(-\sigma^2\lVert Bj\rVert^2/2)$, let $G$ be the periodic kernel with these Fourier coefficients, and denote the lowest eigenvalue by $E_U(k)$. The two sides of the estimate use different features of the problem. A positive kernel gives the upper bound for every ordered eigenvalue. The lower bound uses two averages of $E_U$ to separate one fixed profile from every polynomial class.
+[General theorem](../README.md) · [Four-page proof](bloch_short_proof.pdf) · [Guide to the general argument](guide.md)
+
+This earlier proof treats the full Brillouin zone in two dimensions. It also gives an explicit upper constant for the Gaussian multiplier.
+
+Let $B\in GL_2(\mathbb R)$ and $c,M,\sigma>0$. Work on the unit torus with normalized Haar measure. Write $\mathcal U$ for the measurable real functions with $|U|\le M$ and $\mathcal U_p$ for the subclass with Fourier support in $[-p,p]^2$.
+
+For quasi-momentum $k$ in the first Brillouin zone of $B\mathbb Z^2$, consider the operator on $\ell^2(\mathbb Z^2)$ given by
+
+$$
+(H_U(k)\psi)_j
+= c\lVert Bj+k\rVert^2\psi_j
++\sum_{m\in\mathbb Z^2}
+e^{-\sigma^2\lVert Bm\rVert^2/2}\widehat U(m)\psi_{j-m}.
+$$
+
+Let $F_N(U)$ be its first $N$ ordered eigenvalues as functions of $k$, counted with multiplicity. Equip the profile space with the norm
+
+$$
+\lVert f\rVert_N^2=\frac1N\sum_{j=1}^N\int |f_j(k)|^2\thinspace d\mu(k),
+$$
+
+where $\mu$ is normalized Lebesgue measure on the zone. Set $\mathcal S_N=F_N(\mathcal U)$ and $\mathcal S_{N,p}=F_N(\mathcal U_p)$. The operator retains all Fourier modes at every $p$. Its [periodic H² domain](../BlochApprox/BlochSobolev.lean) and the [action on plane waves](../BlochApprox/FourierDifferential.lean) are also formalized.
+
+**For every $\varepsilon>0$ there are $V\in\mathcal U$ and $a>0$** with $0<\int(M-V)<\varepsilon$ such that, simultaneously for all $N\ge1$ and $p\ge0$,
+
+$$
+\frac{a}{\sqrt{N}(p+1)^2}
+\le d_N\big(F_N(V),\mathcal S_{N,p}\big)
+\le d_{H,N}\big(\mathcal S_N,\mathcal S_{N,p}\big)
+\le \frac{C(B,M,\sigma)}{(p+2)^2}.
+$$
+
+Here $d_N(f,A)$ is the distance from a profile $f$ to a set $A$ in the stated norm, and $d_{H,N}$ is the corresponding Hausdorff distance. The [upper bound](../BlochApprox/QuadraticBound.lean) permits
+
+$$
+C(B,M,\sigma)=\frac{\pi^2 M}{2}
+\left(\sum_{m\in\mathbb Z^2}\lVert m\rVert^4
+e^{-\sigma^2\lVert Bm\rVert^2}\right)^{1/2}.
+$$
+
+For each fixed $N$, [infinitely many distinct profiles](../BlochApprox/SharpTargets.lean) attain the order $p^{-2}$. The lower constant may depend on the parameters and on the witness. The proof allows crossings and tied shortest reciprocal vectors.
+
+## Planar theorems in Lean
+
+| Result | Lean declaration |
+|---|---|
+| Hausdorff rate | [BlochApprox.sharp_hausdorff](../BlochApprox.lean) |
+| Uniform difference of distance functions | [BlochApprox.sharp_rate](../BlochApprox.lean) |
+| Equality at each cutoff | [Many.hausdorff_eq](../BlochApprox/ProfileDistance.lean) and [Many.worst_eq_worstFit](../BlochApprox/TargetEquivalence.lean) |
+| Common witness and finite bounds | [Many.general_sandwich](../BlochApprox/GeneralSharpness.lean) |
+| Lower bound against every polynomial | [Response.obstruction](../BlochApprox/GeneralObstruction.lean) |
+| Criterion for zero limiting error | [Many.tendsto_zero_iff](../BlochApprox/ProfileLimit.lean) |
+| Infinitely many sharp profiles | [Many.infinitely_many_targets](../BlochApprox/SharpTargets.lean) |
+
+The short names in the table are relative to `BlochApprox.Harmonics`.
+
+Write $g_j=\exp(-\sigma^2\lVert Bj\rVert^2/2)$, let $G$ be the periodic kernel with these Fourier coefficients, and denote the lowest eigenvalue by $E_U(k)$. The two sides of the estimate use different features of the problem. A positive kernel gives the upper bound for every ordered eigenvalue. The lower bound uses two averages of $E_U$ to separate one fixed profile from every polynomial class.
 
 ## The question and its precedents
 

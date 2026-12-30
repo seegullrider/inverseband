@@ -13,10 +13,14 @@ namespace BlochApprox.Harmonics
 local instance instTorusFourierPositiveOne : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 local instance instTorusFourierLpTwo : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
 
-abbrev Grid := Fin 2 → ℤ
+/-- All reciprocal modes, with no truncation in the wave space. -/
+abbrev GridD (D : ℕ) := Fin D → ℤ
+abbrev Modes (D : ℕ) := lp (fun _ : GridD D => ℂ) 2
+
+abbrev Grid := GridD 2
 abbrev TorusCoordinates := Fin 2 → UnitCircle
 abbrev coordinateMeasure : Measure TorusCoordinates := Measure.pi fun _ => circleMeasure
-abbrev CoeffSpace := lp (fun _ : Grid => ℂ) 2
+abbrev CoeffSpace := Modes 2
 abbrev CellWaves := Lp ℂ 2 cellMeasure
 
 def coordinateEquiv : TorusCoordinates ≃ᵐ Cell := MeasurableEquiv.finTwoArrow

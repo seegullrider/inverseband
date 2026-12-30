@@ -1,9 +1,14 @@
+import BlochApprox.ND
 import BlochApprox.FourierDifferential
 import BlochApprox.ProfileDistance
 import BlochApprox.ProfileLimit
 import BlochApprox.SharpTargets
 
-/-! Sharp Fourier approximation of Bloch eigenvalue profiles. -/
+/-! Sharp Fourier approximation of Bloch eigenvalue profiles.
+
+See `BlochApprox.ND` for arbitrary dimension, kernels and observation windows.
+The declarations below are the original planar Gaussian results.
+-/
 
 open MeasureTheory Set Asymptotics Filter
 open BlochApprox.Harmonics BlochApprox.Harmonics.Many
@@ -32,3 +37,7 @@ end BlochApprox
 
 #print axioms BlochApprox.sharp_hausdorff
 #print axioms BlochApprox.sharp_rate
+
+#print axioms BlochApprox.ND.sharp_rate
+#print axioms BlochApprox.ND.sharp_hausdorff
+#print axioms BlochApprox.ND.two_averages

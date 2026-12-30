@@ -58,7 +58,7 @@ private theorem E_le_unit (v : Domain B) (hv : ‖(v : CoeffSpace)‖ = 1) :
     sSup (range fun w : BlochState T => cost B k U c (w.val : Domain B))
   have hE : E B k U c = sInf (range f) := by
     rw [E, spectralBlochBand_eq_full _ (reciprocal_finite_sublevels B) hc]
-    unfold fullBlochBand
+    unfold fullBlochBand frameBand
     apply congrArg sInf
     apply congrArg (fun g : BlochSpaces (reciprocalVector B) 0 → ℝ => range g)
     funext T

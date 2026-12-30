@@ -12,16 +12,18 @@ namespace BlochApprox.Harmonics
 
 local instance instOrderedProfilesLpTwo : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
 
+variable {D : ℕ}
+
 /-- A threshold count defined only by the coordinate eigenvalue equation.
-Each eigenvector lies in `CoeffSpace`, with every reciprocal mode present. -/
-def fourierEigenCountLE (e : Grid → ℝ) (B : CoeffSpace →L[ℂ] CoeffSpace)
+Each eigenvector lies in `(Modes D)`, with every reciprocal mode present. -/
+def fourierEigenCountLE (e : GridD D → ℝ) (B : Modes D →L[ℂ] Modes D)
     (n : ℕ) (t : ℝ) : Prop :=
-  ∃ (v : Fin (n + 1) → CoeffSpace) (a : Fin (n + 1) → ℝ), Orthonormal ℂ v ∧
+  ∃ (v : Fin (n + 1) → Modes D) (a : Fin (n + 1) → ℝ), Orthonormal ℂ v ∧
     ∀ i, a i ≤ t ∧ ∀ m, (e m : ℂ) * v i m + B (v i) m = (a i : ℂ) * v i m
 
-theorem fourierEigenCountLE_iff (e : Grid → ℝ) (B : CoeffSpace →L[ℂ] CoeffSpace)
-    (s : ℝ) (H : CoeffSpace →ₗ.[ℂ] CoeffSpace) (R : CoeffSpace →L[ℂ] CoeffSpace)
-    (honto : ∀ u, ∃ v : H.domain, (v : CoeffSpace) = R u ∧ H v = u)
+theorem fourierEigenCountLE_iff (e : GridD D → ℝ) (B : Modes D →L[ℂ] Modes D)
+    (s : ℝ) (H : Modes D →ₗ.[ℂ] Modes D) (R : Modes D →L[ℂ] Modes D)
+    (honto : ∀ u, ∃ v : H.domain, (v : Modes D) = R u ∧ H v = u)
     (hleft : ∀ v : H.domain, R (H v) = v)
     (hR : ∀ u v, R u = v ↔ ∀ m, ((e m + s : ℝ) : ℂ) * v m + B v m = u m)
     (n : ℕ) (t : ℝ) :
@@ -29,7 +31,7 @@ theorem fourierEigenCountLE_iff (e : Grid → ℝ) (B : CoeffSpace →L[ℂ] Coe
   constructor
   · rintro ⟨v, a, ho, he⟩
     have hw (i : Fin (n + 1)) :
-        ∃ w : H.domain, (w : CoeffSpace) = v i ∧
+        ∃ w : H.domain, (w : Modes D) = v i ∧
           H w = ((a i + s : ℝ) : ℂ) • v i := by
       let u := ((a i + s : ℝ) : ℂ) • v i
       have hr : R u = v i := (hR u (v i)).2 fun m => by
@@ -42,11 +44,11 @@ theorem fourierEigenCountLE_iff (e : Grid → ℝ) (B : CoeffSpace →L[ℂ] Coe
     choose w hw hh using hw
     exact ⟨w, a, by simpa only [hw] using ho, fun i => ⟨by rw [hw, hh], (he i).1⟩⟩
   · rintro ⟨v, a, ho, he⟩
-    refine ⟨fun i => (v i : CoeffSpace), a, ho, fun i => ⟨(he i).2, fun m => ?_⟩⟩
+    refine ⟨fun i => (v i : Modes D), a, ho, fun i => ⟨(he i).2, fun m => ?_⟩⟩
     have h := (hR (H (v i)) (v i)).1 (hleft _) m
     rw [(he i).1] at h
-    change ((e m + s : ℝ) : ℂ) * (v i : CoeffSpace) m + B (v i) m =
-      ((a i + s : ℝ) : ℂ) * (v i : CoeffSpace) m at h
+    change ((e m + s : ℝ) : ℂ) * (v i : Modes D) m + B (v i) m =
+      ((a i + s : ℝ) : ℂ) * (v i : Modes D) m at h
     push_cast at h
     linear_combination h
 

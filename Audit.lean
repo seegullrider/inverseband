@@ -3,28 +3,41 @@ import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean -DwarningAsError=true Audit.lean`. -/
 
+#check BlochApprox.ND.sharp_sandwich
+#check BlochApprox.ND.sharp_sandwich_c1
+#check BlochApprox.ND.first_order_upper
+#check BlochApprox.ND.sharp_rate
+#check BlochApprox.ND.joint_sandwich
+#check BlochApprox.ND.two_averages
+#check BlochApprox.ND.convolution_obstruction
+#check BlochApprox.ND.sharp_hausdorff
+#check BlochApprox.ND.tendsto_zero_iff
 #check BlochApprox.sharp_hausdorff
 #check BlochApprox.sharp_rate
 #check BlochApprox.Harmonics.Many.general_sandwich
 #check BlochApprox.Harmonics.Many.tendsto_zero_iff
 
+/- Check every theorem in the project, including private auxiliary lemmas,
+and all declarations reachable from its type or proof. Reuse Lean's visited set between declarations. -/
 open Lean in
 run_cmd do
+  let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  for decl in [
-      ``BlochApprox.sharp_hausdorff,
-      ``BlochApprox.sharp_rate,
-      ``BlochApprox.Harmonics.exists_bloch_periodicH2,
-      ``BlochApprox.Harmonics.planeWave_covariant_laplacian,
-      ``BlochApprox.Harmonics.Many.hausdorff_eq,
-      ``BlochApprox.Harmonics.Many.worst_eq_worstFit,
-      ``BlochApprox.Harmonics.Many.general_sandwich,
-      ``BlochApprox.Harmonics.Response.obstruction,
-      ``BlochApprox.Harmonics.Many.error_limit,
-      ``BlochApprox.Harmonics.Many.tendsto_zero_iff,
-      ``BlochApprox.Harmonics.Many.infinitely_many_targets] do
-    let axioms ← collectAxioms decl
-    for ax in axioms do
-      unless allowed.contains ax do
-        throwError "{decl} has an unexpected dependency {ax}"
-    logInfo m!"{decl} depends on {axioms}"
+  let mut state : CollectAxioms.State := {}
+  let mut modules := 0
+  let mut theorems := 0
+  for modName in env.header.moduleNames, data in env.header.moduleData do
+    if (`BlochApprox).isPrefixOf modName then
+      modules := modules + 1
+      for info in data.constants do
+        unless info.isTheorem do continue
+        theorems := theorems + 1
+        let (_, next) := ((CollectAxioms.collect info.name).run env).run state
+        for ax in next.axioms do
+          unless allowed.contains ax do
+            throwError "{info.name} has an unexpected dependency {ax}"
+        state := next
+  if theorems == 0 then
+    throwError "No BlochApprox theorems found"
+  logInfo m!"Checked {theorems} theorem declarations across {modules} modules"
+  logInfo m!"Theorem dependencies on axioms: {state.axioms}"

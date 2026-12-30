@@ -1,89 +1,84 @@
-# 周期 Schrödinger 算子前 $N$ 个本征值函数的最优逼近阶
+# 有界源势的能带逼近，为什么最坏误差是二次阶？
 
-给定一族有界周期函数，把每个函数先作高斯平滑，再加到自由算子上。观察前 $N$ 个本征值随准动量的变化。如果只允许使用每个坐标方向上次数至多为 $p$ 的三角多项式，同时保持原来的幅度上限，整族谱函数能逼近到什么程度？
+[四页英文证明](bloch_short_proof.pdf) · [Lean 主定理](../BlochApprox/ND/Sharp.lean) · [证明与源码对照](guide.md)
 
-对任意固定的正整数 $N$，两族谱函数之间的 **Hausdorff 距离恰为 $\Theta(p^{-2})$**。下界允许在每一阶重新选择全部傅里叶系数。存在同一个有界函数，能同时给出所有阶数、所有正整数 $N$ 的下界。
+先对周期源势 $U$ 做卷积平滑，再把平滑后的势 $G\ast U$ 放进 Schrödinger 算子。假设源势的幅度始终不超过 $M$，现在只能调节每个方向上次数不超过 $p$ 的傅里叶系数。每升一阶，都可以把全部系数从头优化。究竟能把目标能带拟合到多好？
 
-## 数学模型
+**对任意固定的 $N\ge1$，先对每个可实现目标做全局最优拟合，再取最坏目标，前 $N$ 条能带的 RMS 误差恰为 $\Theta(p^{-2})$。** 同一个目标能在所有阶数上给出下界，甚至可以只看第一条能带在两个区域里的平均值。
 
-在归一化二维环面 $\mathbb T^2$ 上，取 $B\in GL_2(\mathbb R)$ 和任意 $c,M,\sigma>0$。用 $\mathcal U$ 表示满足 $|U|\le M$ 的可测实函数类，用 $\mathcal U_p$ 表示其傅里叶支撑包含于 $[-p,p]^2$ 的子类。对 $B\mathbb Z^2$ 第一布里渊区中的准动量 $k$，在 $\ell^2(\mathbb Z^2)$ 上定义
+## 模型与量词
 
-$$
-(H_U(k)\psi)_j=c\lVert Bj+k\rVert^2\psi_j+
-\sum_{m\in\mathbb Z^2} e^{-\sigma^2\lVert Bm\rVert^2/2}\widehat U(m)\psi_{j-m}.
-$$
+取任意维数 $d\ge1$、任意可逆倒格基矩阵 $B\in GL_d(\mathbb R)$ 和 $c,M>0$。在体积归一化的单位环面上，$G$ 是实值、非常数、积分为一的 $C^1$ 核，允许变号。所有满足 $|U|\le M$ 的实值可测源势组成集合 $\mathcal U$。其中傅里叶支撑落在 $[-p,p]^d$ 内的源势组成 $\mathcal U_p$。
 
-阶数 $p$ 限制高斯平滑前的函数。每个 $p$ 对应的算子都保留全部傅里叶模式。[周期 H² 定义域](../BlochApprox/BlochSobolev.lean)和[动能算子在平面波上的作用](../BlochApprox/FourierDifferential.lean)也已用 Lean 验证。
+在平面波基 $e_j(x)=\exp(2\pi i j\cdot x)$ 上，动能对角元为 $c\lVert Bj+k\rVert^2$。势能在位置空间中按 $G\ast U$ 乘法作用。算子的所有平面波模式都保留，$p$ 只限制平滑之前的源势。
 
-把前 $N$ 个按重数排序的本征值函数记作 $F_N(U)$，用第一布里渊区的归一化勒贝格测度 $\mu$ 定义均方根范数
+令 $\Omega$ 为第一布里渊区。任取正体积可测子集 $O\subseteq\Omega$，允许 $O$ 的内部为空。将能量从低到高按重数排列，取前 $N$ 条带，定义
 
 $$
-\lVert f\rVert_N^2=\frac1N\sum_{i=1}^N\int |f_i(k)|^2\thinspace d\mu(k).
+R_{N,O}(U,V)^2=\frac{1}{N|\Omega|}\sum_{n=1}^N
+\int_O |E_n(U,k)-E_n(V,k)|^2\,dk.
 $$
 
-令 $\mathcal S_N=F_N(\mathcal U)$，并令 $\mathcal S_{N,p}=F_N(\mathcal U_p)$。记 $D(T)$ 和 $D_p(T)$ 分别为 $T$ 到上述两个集合的距离。
-
-## 逐阶估计
-
-对每个 $\varepsilon>0$，存在 $V\in\mathcal U$ 和 $a>0$，满足 $0<\int_{\mathbb T^2}(M-V)<\varepsilon$，并且对所有 $N\ge1$ 和 $p\ge0$ 同时成立
+分母用整个布里渊区的体积。把各可实现目标的最优误差取上确界，记为
 
 $$
-\begin{aligned}
-\frac{a}{\sqrt{N}(p+1)^2}
-&\le D_p(F_N(V))\\
-&\le d_{H,N}(\mathcal S_N,\mathcal S_{N,p})\\
-&=\sup_{T\in L^2(\mu;\mathbb R^N)}\big(D_p(T)-D(T)\big)\\
-&\le\frac{C}{(p+2)^2}.
-\end{aligned}
+\mathcal E_{N,O}(p)=
+\sup_{W\in\mathcal U}\inf_{U\in\mathcal U_p} R_{N,O}(U,W).
 $$
 
-上界可取
+[`sharp_sandwich_c1`](../BlochApprox/ND/Sharp.lean) 证明，对任意 $\varepsilon>0$，可以先选出一个固定目标 $V\in\mathcal U$ 和 $a>0$，且 $0<\int(M-V)<\varepsilon$。此后对每个 $N\ge1$，存在 $C_N>0$，使所有整数 $p\ge0$ 都满足
 
 $$
-C=\frac{\pi^2 M}{2}
-\left(\sum_{m\in\mathbb Z^2}\lVert m\rVert^4 e^{-\sigma^2\lVert Bm\rVert^2}\right)^{1/2}.
+\frac{a}{\sqrt N(p+1)^2}
+\le\inf_{U\in\mathcal U_p}R_{N,O}(U,V)
+\le\mathcal E_{N,O}(p)
+\le\mathcal E_{N,\Omega}(p)
+\le\frac{C_N}{(p+2)^2}.
 $$
 
-下界常数 $a$ 可以依赖参数和所选的 $V$。证明允许本征值交叉和简并，也允许多条并列最短向量。结论针对从最低本征值开始的前 $N$ 项联合误差。单独选取一个高阶本征值，或让 $N$ 随 $p$ 增长，需要另行研究。
+- 目标源势可以在 $L^1$ 意义下任意接近常数 $+M$。下界常数可以随晶格、窗口、核、物理参数及 $\varepsilon$ 改变。
+- 若各坐标的纯二阶偏导连续，[`sharp_sandwich`](../BlochApprox/ND/Sharp.lean) 的上界常数可以同时独立于 $N,B,c$，无须另设混合偏导条件。
+- 下界有 $1/\sqrt N$ 因子。若 $N$ 也随 $p$ 增长，定理没有给出一致的双侧等价阶。证明允许能带交叉，不要求整个布里渊区有统一带隙。
 
-## 误差何时趋于零
+## 下界为什么能挡住全局重优化？
 
-对任意给定的平方可积谱函数组 $T$，最小距离 $D_p(T)$ 单调下降到 $D(T)$。因此
+令 $f=M-U$，所以 $0\le f\le2M$。证明的核心是[一个与能带无关的引理](../BlochApprox/ND/Obstruction.lean)。假设某个光滑观测量在每个最大值处，沿至少一个平移方向的切线有正二阶导数。在斜率不超过 $L$ 的竞争源势上，先把数值夹到幅度区间内部，然后取一步长度约为 $1/(1+L)$ 的平移差。把平移差加回或减去，两个候选都满足幅度上限。二阶差分迫使至少一个方向带来二次阶的增益，竞争源势就离最优值至少有常数倍的 $(1+L)^{-2}$。
+
+关键在于把平移轨道和轨道的切线分开。真正平移源势时，能带保持不变。沿切线走直线时，观测量可以有正曲率。对有限斜率的竞争者，[截平再作差](../BlochApprox/ND/Moves.lean)给出了足够接近切线、正负都可行的两个变化方向。比较用的两个源势只需满足幅度约束。
+
+[能带部分](../BlochApprox/ND/TwoMeans.lean)在 $O$ 内选出三块互不相交的平移区域 $P,P+a,P-a$。实际只需两次测量，分别取 $P$ 和 $Q=(P+a)\cup(P-a)$ 上的第一条能带平均值。区域只依赖 $B,O$。自由最低能级只在选出的紧集上需要有局部间隙，证明从晶格几何推出这一点。
+
+先用自由能量加上常数 $M$，再减去实际的最低带能量。所得差值在 $P$ 上的平均控制源势离上限的总量。用 $Q$ 上的平均减去 $P$ 上的平均，会消去一阶响应。对每个非零倒格模式，二阶响应的系数来自
 
 $$
-\lim_{p\to\infty}D_p(T)=0
-\quad\Longleftrightarrow\quad
-\exists U\in\mathcal U,\ F_N(U)=T\quad\text{在 }L^2\text{ 中成立}.
+\frac{1}{\Delta_j(k+a)}+\frac{1}{\Delta_j(k-a)}-\frac{2}{\Delta_j(k)},
+\qquad
+\Delta_j(k)=c\bigl(|Bj+k|^2-|k|^2\bigr).
 $$
 
-例如，常函数产生的谱从 $p=0$ 起误差就为零。另一方面，每个固定的 $N$ 都有无穷多个不同的谱函数组，其距离恰以 $p^{-2}$ 的阶趋于零。
+分母在三处都为正。选取 $a$ 使所有非零模式都满足 $a\cdot Bj\ne0$，倒数函数的严格凸性就给出正号。Lean 用[隐函数定理](../BlochApprox/ND/Implicit.lean)构造响应分支，再与[真实基态](../BlochApprox/ND/Row.lean)比较，从而证明[二阶公式](../BlochApprox/ND/Response.lean)。把两个观测量组合起来就能应用曲率引理。最后，[Bernstein 型估计](../BlochApprox/ND/Bernstein.lean)把傅里叶次数约束转成斜率约束。
 
-## 已有工作与证明思路
+## 上界和两个检验
 
-[Bakhta 2016 年报告第 16 页](https://www.rocq.inria.fr/semdoc/Presentations/20160419_AthmaneBakhta.pdf#page=16)已经写出前若干条能带在整个布里渊区上的积分平方误差。[Bakhta、Ehrlacher 与 Gontier 2020 年论文的定理 2.3](https://www.numdam.org/item/10.1051/cocv/2019031.pdf#page=6)在特定假设下证明了一维第一带问题的最优解存在性。[同文式 (4.3)–(4.4)](https://www.numdam.org/item/10.1051/cocv/2019031.pdf#page=13)已经允许有限阶势的全部傅里叶系数联合变化。本文研究在高斯平滑前受幅度约束的二维函数类，保留无限维算子和整个布里渊区上的积分。
+用[正的三角多项式核](../BlochApprox/ND/Tensor.lean)平均任意源势，既保留幅度约束，又得到合规的有限阶源势。固定 $N$ 时，变分原理允许只看动能有统一上限的试探态。平移距离为 $s$ 时，势的一阶变化是 $O(|s|)$，波函数在 $L^2$ 中的变化也是 $O(|s|)$。两个变化相乘，[能量二阶差分](../BlochApprox/ND/Expectation.lean)就有 $O_N(s^2)$ 上界。因此固定 $N$ 只需 $C^1$ 核。若纯二阶偏导连续，可以直接控制平滑势的一致误差，同时控制全部本征值。
 
-上界中正弦系数的选取来自 [Weiße 等的式 (66)–(69)](https://arxiv.org/pdf/cond-mat/0504627#page=8)。[Fejér 的系数极值定理](https://umjuran.ru/index.php/umj/article/view/39)解释了这种正核为何能把第一谐波的损失压到二阶。正核的第一谐波达到极值，仍不足以推出谱误差下界。有限阶候选仍可自由改变均值、相位和混合谐波。
+- **一个平均值。** 当 $G\ge0$ 时，任意一条有序能带的单个概率加权平均都能由[常数源势精确匹配](../BlochApprox/ND/Exact.lean)。上述两个普通区域平均值已经能检测到二次阶下界。
+- **只剩三个频率。** 当 $G(x)=1+\alpha\cos(2\pi j\cdot x)$，$j\ne0$、$\alpha\ne0$ 时，平滑后的势最多保留 $0,\pm j$。此时[最坏误差仍是二次阶](../BlochApprox/ND/Cosine.lean)。即使最终势中根本没有更高频的尾项，平滑前的幅度约束仍然会限制拟合精度。
 
-下界的难点在于，必须固定同一个谱函数组，并且在每阶重新选择全部系数后仍保住二阶下界。证明借助[布拉格面附近的能量分母](https://ocw.mit.edu/courses/6-730-physics-for-solid-state-applications-spring-2003/e182b0996334c394ec34d67dbf414502_lecture_17b.pdf#page=13)选择能突出某个谐波的观测区域，再用 [Bernstein 型估计](https://arxiv.org/pdf/1903.10801#page=3)控制每个有限阶候选允许的平移尺度。
+若把频率约束换成各坐标的 Lipschitz 斜率不超过 $L$，固定 $N$ 时[最坏误差也恰为 $\Theta(L^{-2})$](../BlochApprox/ND/SlopeSharp.lean)。
 
-## 下界的关键
+## 误差能否趋于零？
 
-两个观测区域都取正测度，因此整区 RMS 可以控制区域平均值。中心区域的观测跟踪均值，边缘与中心的观测之差消去共同的主项，突出选定谐波。用二次项惩罚中心观测与指定数值的偏差，就得到一个只依赖最低本征值函数的泛函。泛函在完整函数类上有极大者 $V$。对每个有限阶多项式，若泛函值已接近最大值，就能沿某个坐标方向平移经过截平的函数，构造两个仍然满足幅度界的扰动。平移量为 $\ell/(p+1)$。
+把全体可实现能带记为 $S$，把有限阶可实现能带记为 $S_p$。两个集合都是紧集，最优拟合确实存在。对任意平方可积的目标曲线 $T$，有
 
-关键在于让余项也带有平移量的平方。分别展开三个本征值，单独控制每个余项，所得的误差界会在平移量趋零时失去作用。对无限维基态方程直接作对称二阶差分，可知两个扰动中至少有一个使泛函值的增量不小于 $c_0/(p+1)^2$，其中 $c_0>0$ 与 $p$ 无关。泛函对最低本征值的均方根距离是 Lipschitz 连续的，因而泛函值的差给出了整个区域上的距离下界。其余 $N-1$ 项加入平方和后，仅需计入归一化因子 $1/\sqrt N$。
+$$
+d(T,S_p)\longrightarrow d(T,S).
+$$
 
-[英文证明导读](proof.md)在各步骤标出文献出处，并说明与已有定量稳定性估计的关系。文献条目汇总于 [BibTeX 书目](references.bib)。
+所以[误差趋零的充要条件](../BlochApprox/ND/Ambient.lean)是 $T\in S$。对于任意给定的阶数，最坏可实现目标误差等于两集合的 Hausdorff 距离，也等于任意目标中由截断带来的最大额外误差。常数目标源势从零阶起就能精确拟合，另有[无穷多个不同目标](../BlochApprox/ND/Infinite.lean)达到最坏收敛阶。
 
-参见 [Lean 主定理](../BlochApprox.lean)、[逐阶双边界](../BlochApprox/GeneralSharpness.lean)、[对所有多项式的下界](../BlochApprox/GeneralObstruction.lean)及[零误差判据](../BlochApprox/ProfileLimit.lean)。
+## 来源与验证
 
-## 本地验证
+[Bakhta、Ehrlacher 和 Gontier（2020），第 4.1 节](https://www.numdam.org/item/10.1051/cocv/2019031.pdf#page=13)已在一维逆 Hill 问题中优化有限阶势的全部傅里叶系数。本项目研究平滑前的有界源势、连续准动量窗口和完整算子，估计每一阶全局重优化后的最优误差。两者的模型与结论不同。更多来源见[证明导读](guide.md)、[早期二维高斯证明](proof.md)和[参考文献](references.bib)。
 
-安装 Git 和 [elan](https://github.com/leanprover/elan) 后，在仓库根目录依次运行
-
-```sh
-lake exe cache get
-lake --wfail build
-lake env lean -DwarningAsError=true Audit.lean
-```
-
-[公理检查](../Audit.lean)会输出主定理和依赖的公理。如果定理依赖 `propext`、`Classical.choice`、`Quot.sound` 之外的公理，检查会失败。
+研究问题和方向由人提出并把握，数学推导和 Lean 证明主要由 AI 完成。[README](../README.md#check-the-proof) 给出了复核命令。Lean 检查形式命题及其推导，文献优先权需要独立判断。
