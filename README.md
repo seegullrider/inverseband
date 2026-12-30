@@ -52,6 +52,14 @@ For any square-integrable profile $T$, the distance from $T$ to $\mathcal S_{N,p
 
 The uniform difference of the two distance functions is exactly the Hausdorff distance at each cutoff. This identity allows the same rate to be expressed either geometrically or as a statement about approximation errors.
 
+## Prior work and contribution
+
+[Bakhta, Ehrlacher and Gontier (2020), §4.1](https://www.numdam.org/item/10.1051/cocv/2019031.pdf#page=13) already formulated minimization over a full finite Fourier class in a one-dimensional band problem. Here the question is how fast the best possible error decreases as the degree grows, with a common amplitude bound before smoothing.
+
+The upper bound uses the sine coefficients in [Weiße et al. (2006), equations (66)–(69)](https://arxiv.org/pdf/cond-mat/0504627#page=8). The main step in the lower bound is to choose one profile using two averages of the lowest eigenvalue. A pair of admissible perturbations then separates that profile from **every** polynomial competitor, even when all coefficients are chosen afresh at each degree.
+
+The [proof guide](docs/proof.md) identifies the sources for each step and explains the separation argument. The [BibTeX bibliography](docs/references.bib) includes the mathematical and formalization references.
+
 ## Check the proof
 
 Install Git and the Lean toolchain manager [elan](https://github.com/leanprover/elan). From the repository root run
@@ -62,7 +70,7 @@ lake --wfail build
 lake env lean -DwarningAsError=true Audit.lean
 ```
 
-The toolchain is Lean 4.19.0. The [manifest](lake-manifest.json) pins mathlib and its dependencies. The [audit](Audit.lean) imports the library, shows the main statements and reports their axiom dependencies. The only permitted dependencies in the audit are `propext`, `Classical.choice` and `Quot.sound`.
+The proof uses [Lean 4](https://doi.org/10.1007/978-3-030-79876-5_37) (v4.19.0). The [manifest](lake-manifest.json) pins [mathlib](https://arxiv.org/abs/1910.09336) and its dependencies. The [audit](Audit.lean) imports the library, shows the main statements and reports their axiom dependencies. The only permitted dependencies in the audit are `propext`, `Classical.choice` and `Quot.sound`.
 
 | Result | Lean declaration |
 |---|---|
