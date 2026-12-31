@@ -1,6 +1,6 @@
 # 有界源势的能带逼近，为什么最坏误差是二次阶？
 
-[四页英文证明](bloch_short_proof.pdf) · [Lean 主定理](../BlochApprox/ND/Sharp.lean) · [证明与源码对照](guide.md)
+[英文论文（PDF）](bloch_short_proof.pdf) · [Lean 主定理](../BlochApprox/ND/Sharp.lean) · [证明与源码对照](guide.md)
 
 先对周期源势 $U$ 做卷积平滑，再把平滑后的势 $G\ast U$ 放进 Schrödinger 算子。假设源势的幅度始终不超过 $M$，现在只能调节每个方向上次数不超过 $p$ 的傅里叶系数。每升一阶，都可以把全部系数从头优化。究竟能把目标能带拟合到多好？
 

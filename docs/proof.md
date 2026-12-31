@@ -1,6 +1,6 @@
 # The planar Gaussian theorem
 
-[General theorem](../README.md) · [Four-page proof](bloch_short_proof.pdf) · [Guide to the general argument](guide.md)
+[General theorem](../README.md) · [Paper (PDF)](bloch_short_proof.pdf) · [Guide to the general argument](guide.md)
 
 This earlier proof treats the full Brillouin zone in two dimensions. It also gives an explicit upper constant for the Gaussian multiplier.
 

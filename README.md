@@ -1,6 +1,6 @@
 # Sharp Fourier approximation of Bloch bands
 
-[Four-page proof](docs/bloch_short_proof.pdf) · [Theorems in Lean](BlochApprox/ND/Sharp.lean) · [Proof guide](docs/guide.md) · [中文说明](docs/overview-zh.md)
+[Paper (PDF)](docs/bloch_short_proof.pdf) · [Theorems in Lean](BlochApprox/ND/Sharp.lean) · [Proof guide](docs/guide.md) · [中文说明](docs/overview-zh.md)
 
 A periodic source is bounded in amplitude and smoothed by convolution. How well can its Bloch bands be fitted if the source is restricted to Fourier degree $p$ and **all coefficients may be reoptimized at every degree**?
 

@@ -1,6 +1,6 @@
 # Reading the general proof
 
-[Theorem](../README.md) · [Four-page proof](bloch_short_proof.pdf) · [Lean entry point](../BlochApprox/ND.lean) · [中文说明](overview-zh.md)
+[Theorem](../README.md) · [Paper (PDF)](bloch_short_proof.pdf) · [Lean entry point](../BlochApprox/ND.lean) · [中文说明](overview-zh.md)
 
 All short names below are relative to `BlochApprox.ND`. The paper uses $E_1$ for the lowest band. Lean uses index `0`. The parameter $p$ limits the source, and $N$ counts an initial block of ordered eigenvalues including the lowest one.
 
